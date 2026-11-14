@@ -7,6 +7,9 @@ const { notFoundHandler, globalErrorHandler } = require('./middleware/errorHandl
 
 const app = express();
 
+// Pretty-print JSON responses
+app.set('json spaces', 2);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
