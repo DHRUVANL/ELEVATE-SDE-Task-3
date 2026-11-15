@@ -38,9 +38,11 @@ function verifyCertificate(req, res, next) {
     return res.status(200).json({
       success: true,
       certificateId: cert.certificateId,
+      id: cert.certificateId,
       name: cert.name,
       phone: cert.phone,
       issuedOn: cert.issuedOn,
+      issuedAt: cert.issuedOn,
       status: cert.status,
       applicationId: cert.applicationId,
       city: cert.city,

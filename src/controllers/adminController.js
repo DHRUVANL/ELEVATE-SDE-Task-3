@@ -78,7 +78,10 @@ function listApplications(req, res, next) {
 
     query += ' ORDER BY a.submittedAt DESC';
 
-    const applications = db.prepare(query).all(...params);
+    const applications = db.prepare(query).all(...params).map(a => ({
+      ...a,
+      id: a.applicationId
+    }));
 
     return res.status(200).json({
       success: true,
@@ -211,7 +214,11 @@ function listCertificates(req, res, next) {
 
     query += ' ORDER BY c.issuedOn DESC';
 
-    const certificates = db.prepare(query).all(...params);
+    const certificates = db.prepare(query).all(...params).map(c => ({
+      ...c,
+      id: c.certificateId,
+      issuedAt: c.issuedOn
+    }));
 
     return res.status(200).json({
       success: true,

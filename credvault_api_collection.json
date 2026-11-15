@@ -1,0 +1,234 @@
+{
+  "info": {
+    "_postman_id": "a9d7b88e-4a62-4217-b087-99d9426f0923",
+    "name": "CredVault Backend API (ELEVATE SDE Task 3)",
+    "description": "Postman Collection for CredVault Certificate Issuing & Verification Platform Backend APIs.\nIncludes all 9 endpoints for Citizen and Admin services.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sampleApplicationId",
+      "value": "APP-0001",
+      "type": "string"
+    },
+    {
+      "key": "sampleCertificateId",
+      "value": "CERT-2026-0001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Public Citizen Endpoints",
+      "item": [
+        {
+          "name": "1. Request Certificate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rajesh Sharma\",\n  \"phone\": \"9876543210\",\n  \"gender\": \"Male\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "applications"]
+            },
+            "description": "Citizen submits an application form to request a certificate."
+          }
+        },
+        {
+          "name": "2. Track Application Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/track/{{sampleApplicationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "applications", "track", "{{sampleApplicationId}}"]
+            },
+            "description": "Track the current status of an application using its Application ID."
+          }
+        },
+        {
+          "name": "3. Verify Certificate Publicly",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/certificates/verify/{{sampleCertificateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "certificates", "verify", "{{sampleCertificateId}}"]
+            },
+            "description": "Verify authenticity, applicant details, and status of an issued certificate."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Admin Authentication",
+      "item": [
+        {
+          "name": "4. Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "    pm.collectionVariables.set('adminToken', json.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "login"]
+            },
+            "description": "Authenticate admin user and automatically sets the {{adminToken}} collection variable."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin Application Management",
+      "item": [
+        {
+          "name": "5. List All Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "applications"]
+            },
+            "description": "Fetch all submitted applications. Can filter with ?status=Pending"
+          }
+        },
+        {
+          "name": "6. Approve Application (Issue Certificate)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/applications/{{sampleApplicationId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "applications", "{{sampleApplicationId}}", "approve"]
+            },
+            "description": "Approve application and generate unique certificate record."
+          }
+        },
+        {
+          "name": "7. Reject Application",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Documents could not be verified.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/applications/{{sampleApplicationId}}/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "applications", "{{sampleApplicationId}}", "reject"]
+            },
+            "description": "Reject application with optional explanation reason."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin Certificate Management",
+      "item": [
+        {
+          "name": "8. List All Issued Certificates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/certificates",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "certificates"]
+            },
+            "description": "List all issued certificates in the database."
+          }
+        },
+        {
+          "name": "9. Revoke Certificate",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/certificates/{{sampleCertificateId}}/revoke",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "certificates", "{{sampleCertificateId}}", "revoke"]
+            },
+            "description": "Revoke an issued certificate. Note: Application status remains Approved."
+          }
+        }
+      ]
+    }
+  ]
+}

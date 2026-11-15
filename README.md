@@ -368,3 +368,21 @@ All 24 test cases validate authentication, request validations, CRUD workflows, 
 4. **Relational Constraints:** Foreign key integrity linking certificates to applications.
 5. **Transactions:** Certificate generation and application approval occur within atomic SQLite transactions to prevent orphaned records.
 6. **CORS:** Cross-Origin Resource Sharing enabled for frictionless connection to the Task 2 frontend.
+
+---
+
+## 📮 Postman Collection
+
+A complete Postman v2.1 collection file is provided at [`credvault_api_collection.json`](./credvault_api_collection.json).
+- Includes all 9 endpoints organized into Citizen and Admin folders.
+- Preconfigured collection variables: `baseUrl`, `sampleApplicationId`, `sampleCertificateId`, and `adminToken`.
+- **Auto-Auth Script:** Running the **4. Admin Login** request automatically extracts the JWT token from the response and populates `{{adminToken}}` for subsequent protected requests.
+
+---
+
+## 🔗 Task 2 Frontend Integration
+
+This backend is preconfigured for seamless integration with the **ELEVATE Task 2 Frontend**:
+- **CORS enabled**: Accepts requests from Vite/React frontend dev servers (e.g. `http://localhost:5173`).
+- **Response Compatibility**: All responses provide standard SRS field names (`applicationId`, `certificateId`, `issuedOn`) alongside frontend object property aliases (`id`, `issuedAt`).
+- **Client Service Layer**: Ready to connect via standard `fetch` or Axios to `http://localhost:5000/api`.

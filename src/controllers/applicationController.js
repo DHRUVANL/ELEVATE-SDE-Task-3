@@ -68,6 +68,7 @@ function trackApplication(req, res, next) {
     return res.status(200).json({
       success: true,
       applicationId: application.applicationId,
+      id: application.applicationId,
       name: application.name,
       status: application.status,
       submittedAt: application.submittedAt,
