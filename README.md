@@ -1,447 +1,162 @@
-# CredVault - Certificate Issuing & Verification Platform Backend
+# CredVault - Full Stack Certificate Issuing & Verification Platform
 
-> **ELEVATE SDE Internship - Task 3**  
+> **ELEVATE SDE Internship - Task 4**  
 > **Role:** SDE Intern – Full Stack Development  
 > **Project:** Certificate Issuing & Verification Platform  
-> **Backend Repository:** ELEVATE-SDE-Task-3
+> **Repository:** ELEVATE-SDE-Task-4  
 
 ---
 
-## 🛠️ Technology Stack & Database
+## 🎯 Task 4 Overview & Objective
 
-- **Backend Technology:** **Node.js** (v18+) with **Express.js 5**
-- **Database:** **SQLite** (using `better-sqlite3` - lightweight, zero-configuration, high-performance relational database)
-- **Authentication:** **JSON Web Tokens (JWT)** & **bcryptjs** (password hashing)
-- **CORS:** Enabled for frontend integration (Task 2)
-- **Testing:** Node.js native test runner with **Supertest**
+This repository contains the complete, production-ready full-stack integration for **ELEVATE SDE Task 4**, unifying:
+- **Task 2 Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Lucide Icons, and React Router 7.
+- **Task 3 Backend:** Node.js, Express.js 5, SQLite (`better-sqlite3`), JWT Authentication, and bcryptjs.
 
----
-
-## 🎯 Project Objective
-
-CredVault provides a secure, reliable backend API and database system for issuing, managing, tracking, and verifying certificates:
-- **Citizens** can submit certificate requests, track application statuses, and verify issued certificates publicly.
-- **Administrators** can authenticate securely, review applications, approve or reject them with reasons, view all issued certificates, and revoke certificates when necessary.
-- **Integrity Guarantee:** When a certificate is revoked, only the certificate status changes to `Revoked`. The original application record remains unchanged (`Approved`).
+### Key Capabilities:
+- **Zero Dummy Data:** All frontend screens connect directly to the SQLite backend database via RESTful APIs.
+- **Citizen Request (`/request`):** Citizens submit applications and receive real unique IDs (`APP-2026-XXXXXX`) stored in the database.
+- **Live Status Tracking (`/track`):** Citizens track live application status (`Pending`, `Approved`, `Rejected`) directly from the database.
+- **Public Certificate Verification (`/verify`):** Anyone can instantly verify certificate validity (`Valid` or `Revoked`), holder details, and issuance timestamps.
+- **Admin Authentication & Route Protection (`/admin/login`):** Strict JWT-backed authentication protects admin routes (`/admin/applications` and `/admin/certificates`).
+- **Administrative Lifecycle:** Administrators can review applications, approve them (atomically creating unique Certificate IDs), reject them with reasons, and revoke certificates when necessary.
+- **Integrity Guarantee:** When a certificate is revoked, only the certificate status changes to `Revoked`. The original application record remains intact as `Approved`.
 
 ---
 
-## 🗄️ Database Models & Schema
+## 🏗️ Monorepo Architecture
 
-### 1. `applications` Table
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `applicationId` | TEXT | PRIMARY KEY | Unique application identifier (e.g., `APP-2026-XXXXXX`) |
-| `name` | TEXT | NOT NULL | Applicant full name |
-| `phone` | TEXT | NOT NULL | Applicant contact number |
-| `gender` | TEXT | NOT NULL | Applicant gender |
-| `city` | TEXT | NOT NULL | Applicant city |
-| `state` | TEXT | NOT NULL | Applicant state |
-| `status` | TEXT | NOT NULL, DEFAULT `'Pending'` | Status: `Pending`, `Approved`, or `Rejected` |
-| `submittedAt` | TEXT | NOT NULL | ISO 8601 creation timestamp |
-| `rejectionReason`| TEXT | NULLABLE | Reason if rejected by admin |
-
-### 2. `certificates` Table
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `certificateId` | TEXT | PRIMARY KEY | Unique certificate identifier (e.g., `CERT-2026-XXXXXX`) |
-| `applicationId` | TEXT | NOT NULL, UNIQUE, FOREIGN KEY | References `applications(applicationId)` |
-| `issuedOn` | TEXT | NOT NULL | ISO 8601 issuance timestamp |
-| `status` | TEXT | NOT NULL, DEFAULT `'Valid'` | Status: `Valid` or `Revoked` |
-
-### 3. `admins` Table
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Unique admin ID |
-| `username` | TEXT | UNIQUE, NOT NULL | Admin username |
-| `password` | TEXT | NOT NULL | Bcrypt-hashed password |
-| `createdAt` | TEXT | NOT NULL | ISO 8601 timestamp |
+```text
+ELEVATE-SDE-Task-4/
+├── frontend/                     # React 19 + TypeScript + Vite Client
+│   ├── src/
+│   │   ├── api.ts                # Client API layer calling backend REST endpoints
+│   │   ├── App.tsx               # Full Stack UI components & routing
+│   │   ├── types.ts              # TypeScript interfaces & types
+│   │   ├── styles.css            # Responsive styling & animations
+│   │   └── data.ts               # Indian States metadata
+│   ├── package.json
+│   └── vite.config.ts
+├── backend/                      # Express.js 5 + SQLite Server
+│   ├── src/
+│   │   ├── config/db.js          # SQLite connection (WAL mode, foreign keys)
+│   │   ├── controllers/          # Application, Certificate, Admin controllers
+│   │   ├── middleware/           # JWT auth, validation, error handling
+│   │   ├── routes/               # API route definitions
+│   │   ├── utils/                # ID generator & default admin seed
+│   │   ├── app.js                # Express app setup & static frontend serving
+│   │   └── server.js             # HTTP server entrypoint
+│   ├── tests/api.test.js         # Automated 24-test suite (Supertest)
+│   ├── credvault.db              # SQLite relational database
+│   ├── credvault_api_collection.json # Postman collection v2.1
+│   ├── .env                      # Environment configuration
+│   └── package.json
+├── Dockerfile                    # Multi-stage production container build
+├── docker-compose.yml            # Docker orchestration with persistent volume
+├── render.yaml                   # 1-click cloud deployment config
+├── package.json                  # Root monorepo orchestrator
+└── README.md                     # Full Stack documentation
+```
 
 ---
 
-## 🚀 Getting Started
+## 🛠️ Technology Stack
 
-### Prerequisites
-- Node.js (version 18 or higher)
-- npm (version 9 or higher)
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React 19, TypeScript, Vite, React Router v7, Lucide React, React Hot Toast |
+| **Backend** | Node.js (v18+), Express.js 5, CORS, Dotenv |
+| **Database** | SQLite (`better-sqlite3`), WAL journal mode, Foreign Key constraints |
+| **Security & Auth** | JSON Web Tokens (JWT), bcryptjs password hashing (cost factor 10) |
+| **Testing** | Node.js native test runner (`node --test`), Supertest |
+| **DevOps** | Docker, Docker Compose, Render Cloud Blueprint |
 
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd Elevate_Project
-   ```
+---
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+## 🚀 Quick Start Guide
 
-3. Environment Setup:
-   Create a `.env` file based on `.env.example`:
-   ```env
-   PORT=5000
-   NODE_ENV=development
-   JWT_SECRET=credvault_super_secret_jwt_key_2026_elevate
-   DEFAULT_ADMIN_USERNAME=admin
-   DEFAULT_ADMIN_PASSWORD=admin123
-   DATABASE_PATH=./credvault.db
-   ```
+### 1. Prerequisites
+- **Node.js** version 18 or higher
+- **npm** version 9 or higher
 
-4. Run the server:
-   ```bash
-   # Production / Normal start
-   npm start
+### 2. Installation
+Install all root, backend, and frontend dependencies with a single command:
+```bash
+git clone https://github.com/DHRUVANL/ELEVATE-SDE-Task-4.git
+cd ELEVATE-SDE-Task-4
+npm run install:all
+```
 
-   # Development mode (with live reload)
-   npm run dev
-   ```
+### 3. Development Mode (Hot Reload)
+Run both the Express backend API and Vite frontend dev server concurrently:
+```bash
+npm run dev
+```
+- **Frontend App:** [http://localhost:5173](http://localhost:5173)
+- **Backend API:** [http://localhost:5000](http://localhost:5000)
 
-The server will start at `http://localhost:5000`.
+### 4. Production Mode
+Build the frontend and run the unified full-stack server on port 5000:
+```bash
+# 1. Build frontend assets
+npm run build
 
-### Default Admin Credentials
-Upon the first startup, the database automatically initializes tables and seeds the default administrator account:
+# 2. Start production server
+npm start
+```
+Open **[http://localhost:5000](http://localhost:5000)** in your browser to access the complete application!
+
+---
+
+## 🔑 Default Administrator Credentials
+
+On first run, the database automatically initializes tables and seeds the default administrator account:
 - **Username:** `admin`
 - **Password:** `admin123`
+- **Login Route:** `/admin/login`
 
 ---
 
 ## 🧪 Running Automated Tests
 
-Run the complete test suite covering all 9 endpoints, validation, and security:
+Run the complete 24-test automated backend test suite:
 ```bash
 npm test
 ```
-All 24 test cases validate authentication, request validations, CRUD workflows, application approval/rejection, and certificate revocation rules.
+All 24 test cases validate authentication, request validations, CRUD workflows, application approval/rejection, and certificate revocation rules with a **100% pass rate**.
 
 ---
 
-## 📡 API Reference & Endpoints
+## 📡 Pages & API Integration Matrix
 
-### Overview
-
-| # | Endpoint | Method | Access | Description |
-|---|---|---|---|---|
-| 1 | `/api/applications` | `POST` | Public | Submit certificate application request |
-| 2 | `/api/applications/track/:applicationId` | `GET` | Public | Track application status by Application ID |
-| 3 | `/api/certificates/verify/:certificateId`| `GET` | Public | Verify certificate details and validity |
-| 4 | `/api/admin/login` | `POST` | Public | Admin login to obtain JWT access token |
-| 5 | `/api/admin/applications` | `GET` | Admin | List all applications (optional `?status=...` filter) |
-| 6 | `/api/admin/applications/:applicationId/approve` | `PATCH` | Admin | Approve application and generate certificate |
-| 7 | `/api/admin/applications/:applicationId/reject` | `PATCH` | Admin | Reject application with optional reason |
-| 8 | `/api/admin/certificates` | `GET` | Admin | List all issued certificates |
-| 9 | `/api/admin/certificates/:certificateId/revoke` | `GET` / `PATCH` | Admin | Revoke an issued certificate |
+| Page | Frontend Route | Backend API | Description |
+|---|---|---|---|
+| **Citizen Request** | `/request` | `POST /api/applications` | Submit application and receive generated `Application ID` |
+| **Track Status** | `/track` | `GET /api/applications/track/:applicationId` | Query database for real-time status (`Pending`, `Approved`, `Rejected`) |
+| **Verify Certificate** | `/verify` | `GET /api/certificates/verify/:certificateId` | Publicly verify certificate authenticity, holder, and status (`Valid`/`Revoked`) |
+| **Admin Login** | `/admin/login` | `POST /api/admin/login` | Authenticate admin, receive JWT token, and grant access |
+| **Applications Management** | `/admin/applications` | `GET /api/admin/applications` | Protected list of all citizen applications |
+| **Issue / Approve** | Action in `/admin/applications` | `PATCH /api/admin/applications/:id/approve` | Atomically approve application and generate unique `Certificate ID` |
+| **Reject Application** | Action in `/admin/applications` | `PATCH /api/admin/applications/:id/reject` | Reject application with optional reason |
+| **Certificates Management** | `/admin/certificates` | `GET /api/admin/certificates` | Protected list of all issued certificates with search filter |
+| **Revoke Certificate** | Action in `/admin/certificates` | `GET /api/admin/certificates/:id/revoke` | Revoke certificate (`Revoked`); original application remains `Approved` |
 
 ---
 
-### Detailed Endpoints
+## 🐳 Docker Deployment
 
-#### 1. Request Certificate
-- **Method & Endpoint:** `POST /api/applications`
-- **Request Body:**
-  ```json
-  {
-    "name": "Rajesh Sharma",
-    "phone": "9876543210",
-    "gender": "Male",
-    "city": "Bengaluru",
-    "state": "Karnataka"
-  }
-  ```
-- **Response `201 Created`:**
-  ```json
-  {
-    "success": true,
-    "message": "Certificate application submitted successfully",
-    "applicationId": "APP-2026-A1B2C3",
-    "status": "Pending"
-  }
-  ```
-- **Response `400 Bad Request`:**
-  ```json
-  {
-    "success": false,
-    "message": "Validation failed",
-    "errors": ["Field \"phone\" is required and cannot be empty."]
-  }
-  ```
-
----
-
-#### 2. Track Application
-- **Method & Endpoint:** `GET /api/applications/track/:applicationId`
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "applicationId": "APP-2026-A1B2C3",
-    "name": "Rajesh Sharma",
-    "status": "Pending",
-    "submittedAt": "2026-11-14T14:00:00.000Z",
-    "phone": "9876543210",
-    "gender": "Male",
-    "city": "Bengaluru",
-    "state": "Karnataka",
-    "certificateId": null
-  }
-  ```
-- **Response `404 Not Found`:**
-  ```json
-  {
-    "success": false,
-    "message": "Application not found for ID: APP-XXXXXX"
-  }
-  ```
-
----
-
-#### 3. Verify Certificate
-- **Method & Endpoint:** `GET /api/certificates/verify/:certificateId`
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "certificateId": "CERT-2026-D4E5F6",
-    "name": "Rajesh Sharma",
-    "phone": "9876543210",
-    "issuedOn": "2026-11-14T14:10:00.000Z",
-    "status": "Valid",
-    "applicationId": "APP-2026-A1B2C3",
-    "city": "Bengaluru",
-    "state": "Karnataka"
-  }
-  ```
-- **Response `404 Not Found`:**
-  ```json
-  {
-    "success": false,
-    "message": "Certificate not found for ID: CERT-XXXXXX"
-  }
-  ```
-
----
-
-#### 4. Admin Login
-- **Method & Endpoint:** `POST /api/admin/login`
-- **Request Body:**
-  ```json
-  {
-    "username": "admin",
-    "password": "admin123"
-  }
-  ```
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "message": "Admin login successful",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "admin": {
-      "id": 1,
-      "username": "admin"
-    }
-  }
-  ```
-- **Response `401 Unauthorized`:**
-  ```json
-  {
-    "success": false,
-    "message": "Invalid username or password"
-  }
-  ```
-
----
-
-#### 5. Admin List Applications
-- **Method & Endpoint:** `GET /api/admin/applications`
-- **Headers:** `Authorization: Bearer <token>`
-- **Query Params (Optional):** `?status=Pending` or `?status=Approved` or `?status=Rejected`
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "count": 1,
-    "applications": [
-      {
-        "applicationId": "APP-2026-A1B2C3",
-        "name": "Rajesh Sharma",
-        "phone": "9876543210",
-        "gender": "Male",
-        "city": "Bengaluru",
-        "state": "Karnataka",
-        "status": "Pending",
-        "submittedAt": "2026-11-14T14:00:00.000Z",
-        "certificateId": null
-      }
-    ]
-  }
-  ```
-
----
-
-#### 6. Admin Approve Application
-- **Method & Endpoint:** `PATCH /api/admin/applications/:applicationId/approve`
-- **Headers:** `Authorization: Bearer <token>`
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "message": "Application approved successfully",
-    "applicationId": "APP-2026-A1B2C3",
-    "certificateId": "CERT-2026-D4E5F6",
-    "status": "Approved"
-  }
-  ```
-
----
-
-#### 7. Admin Reject Application
-- **Method & Endpoint:** `PATCH /api/admin/applications/:applicationId/reject`
-- **Headers:** `Authorization: Bearer <token>`
-- **Request Body (Optional):**
-  ```json
-  {
-    "reason": "Incomplete address verification documents"
-  }
-  ```
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "message": "Application rejected successfully",
-    "applicationId": "APP-2026-A1B2C3",
-    "status": "Rejected",
-    "reason": "Incomplete address verification documents"
-  }
-  ```
-
----
-
-#### 8. Admin List Certificates
-- **Method & Endpoint:** `GET /api/admin/certificates`
-- **Headers:** `Authorization: Bearer <token>`
-- **Query Params (Optional):** `?status=Valid` or `?status=Revoked`
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "count": 1,
-    "certificates": [
-      {
-        "certificateId": "CERT-2026-D4E5F6",
-        "applicationId": "APP-2026-A1B2C3",
-        "issuedOn": "2026-11-14T14:10:00.000Z",
-        "status": "Valid",
-        "name": "Rajesh Sharma",
-        "phone": "9876543210",
-        "city": "Bengaluru",
-        "state": "Karnataka"
-      }
-    ]
-  }
-  ```
-
----
-
-#### 9. Admin Revoke Certificate
-- **Method & Endpoint:** `GET /api/admin/certificates/:certificateId/revoke`
-  *(Also supports `PATCH /api/admin/certificates/:certificateId/revoke`)*
-- **Headers:** `Authorization: Bearer <token>`
-- **Response `200 OK`:**
-  ```json
-  {
-    "success": true,
-    "message": "Certificate revoked successfully",
-    "certificateId": "CERT-2026-D4E5F6",
-    "status": "Revoked"
-  }
-  ```
-> **Note:** As specified in the requirements, revoking a certificate sets `certificates.status = 'Revoked'`. The original application record remains unchanged as `Approved`.
-
----
-
-## 🔒 Security & Best Practices
-
-1. **Authentication:** Stateless JSON Web Tokens (JWT) with configurable expiration (`24h`).
-2. **Password Protection:** Admin passwords are salted and hashed using `bcryptjs` (cost factor 10).
-3. **Input Validation:** Strict field presence and format checks on incoming payloads.
-4. **Relational Constraints:** Foreign key integrity linking certificates to applications.
-5. **Transactions:** Certificate generation and application approval occur within atomic SQLite transactions to prevent orphaned records.
-6. **CORS:** Cross-Origin Resource Sharing enabled for frictionless connection to the Task 2 frontend.
-
----
-
-## 📮 Postman Collection
-
-A complete Postman v2.1 collection file is provided at [`credvault_api_collection.json`](./credvault_api_collection.json).
-- Includes all 9 endpoints organized into Citizen and Admin folders.
-- Preconfigured collection variables: `baseUrl`, `sampleApplicationId`, `sampleCertificateId`, and `adminToken`.
-- **Auto-Auth Script:** Running the **4. Admin Login** request automatically extracts the JWT token from the response and populates `{{adminToken}}` for subsequent protected requests.
-
----
-
-## 🔗 Task 2 Frontend Integration
-
-This backend is preconfigured for seamless integration with the **ELEVATE Task 2 Frontend**:
-- **CORS enabled**: Accepts requests from Vite/React frontend dev servers (e.g. `http://localhost:5173`).
-- **Response Compatibility**: All responses provide standard SRS field names (`applicationId`, `certificateId`, `issuedOn`) alongside frontend object property aliases (`id`, `issuedAt`).
-- **Client Service Layer**: Ready to connect via standard `fetch` or Axios to `http://localhost:5000/api`.
-
----
-
-## 🐳 Deployment Guide
-
-### Option 1: Docker Compose (Recommended)
-
-CredVault includes a multi-stage production Docker setup with persistent volume support for SQLite.
-
-1. **Build and start the container:**
-   ```bash
-   docker compose up -d --build
-   ```
-
-2. **Verify running status & logs:**
-   ```bash
-   docker compose ps
-   docker compose logs -f
-   ```
-
-3. **Check health status:**
-   ```bash
-   curl http://localhost:5000/api/health
-   ```
-
-4. **Stop the container:**
-   ```bash
-   docker compose down
-   ```
-   *(Data remains preserved in the `credvault_sqlite_data` named volume)*
-
----
-
-### Option 2: Standalone Docker
-
+Run the complete full-stack container with persistent SQLite storage:
 ```bash
-# Build production image
-docker build -t credvault-api:latest .
-
-# Run container with volume mount for SQLite persistence
-docker run -d \
-  --name credvault-backend \
-  -p 5000:5000 \
-  -v credvault-data:/app/data \
-  -e NODE_ENV=production \
-  -e PORT=5000 \
-  -e JWT_SECRET=your_jwt_secret \
-  credvault-api:latest
+docker compose up -d --build
 ```
+- App runs on `http://localhost:5000`
+- Database persists in Docker volume `credvault_sqlite_data`
+- Stop with `docker compose down`
 
 ---
 
-### Option 3: Cloud Deployment (Render / Railway / Fly.io)
-
-A ready-to-use [`render.yaml`](./render.yaml) blueprint is provided:
-- **Build Command:** `npm ci --omit=dev`
-- **Start Command:** `node src/server.js`
-- **Health Check Path:** `/api/health`
-- **Persistent Disk:** 1 GB mounted at `/var/data` with `DATABASE_PATH=/var/data/credvault.db` to ensure persistent storage for SQLite across deployments.
+## 👤 Author
+**DHRUVA N L**  
+- Role: SDE Intern – Full Stack Development (ELEVATE Internship)  
+- GitHub: [@DHRUVANL](https://github.com/DHRUVANL)  
+- Repository: [ELEVATE-SDE-Task-4](https://github.com/DHRUVANL/ELEVATE-SDE-Task-4)

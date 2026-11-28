@@ -16,9 +16,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Health / Info check
-app.get('/', (req, res) => {
+const path = require('path');
+const fs = require('fs');
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+
+const apiInfoHandler = (req, res) => {
   res.status(200).json({
-    name: 'CredVault API',
+    name: 'CredVault Full Stack API',
     description: 'Certificate Issuing & Verification Platform Backend',
     version: '1.0.0',
     status: 'online',
@@ -34,7 +38,9 @@ app.get('/', (req, res) => {
       adminRevokeCertificate: 'GET /api/admin/certificates/:certificateId/revoke'
     }
   });
-});
+};
+
+app.get('/api', apiInfoHandler);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -47,6 +53,19 @@ app.get('/api/health', (req, res) => {
 app.use('/api/applications', applicationRoutes);
 app.use('/api/certificates', certificateRoutes);
 app.use('/api/admin', adminRoutes);
+
+// Serve Frontend Static Assets in Production
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.use((req, res, next) => {
+    if (!req.path.startsWith('/api')) {
+      return res.sendFile(path.join(frontendDist, 'index.html'));
+    }
+    next();
+  });
+} else {
+  app.get('/', apiInfoHandler);
+}
 
 // Error Handling
 app.use(notFoundHandler);

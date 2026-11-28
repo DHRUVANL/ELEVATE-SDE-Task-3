@@ -1,10 +1,10 @@
 services:
   - type: web
-    name: credvault-api
+    name: credvault-fullstack
     env: node
     plan: free
-    buildCommand: npm ci --omit=dev
-    startCommand: node src/server.js
+    buildCommand: npm install && npm run build
+    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
