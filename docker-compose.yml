@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  credvault-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: credvault-api:latest
+    container_name: credvault-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - DATABASE_PATH=/app/data/credvault.db
+      - JWT_SECRET=credvault_super_secret_jwt_key_2026_elevate
+      - DEFAULT_ADMIN_USERNAME=admin
+      - DEFAULT_ADMIN_PASSWORD=admin123
+    volumes:
+      - credvault_data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  credvault_data:
+    name: credvault_sqlite_data

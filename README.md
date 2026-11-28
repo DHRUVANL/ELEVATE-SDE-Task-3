@@ -386,3 +386,62 @@ This backend is preconfigured for seamless integration with the **ELEVATE Task 2
 - **CORS enabled**: Accepts requests from Vite/React frontend dev servers (e.g. `http://localhost:5173`).
 - **Response Compatibility**: All responses provide standard SRS field names (`applicationId`, `certificateId`, `issuedOn`) alongside frontend object property aliases (`id`, `issuedAt`).
 - **Client Service Layer**: Ready to connect via standard `fetch` or Axios to `http://localhost:5000/api`.
+
+---
+
+## 🐳 Deployment Guide
+
+### Option 1: Docker Compose (Recommended)
+
+CredVault includes a multi-stage production Docker setup with persistent volume support for SQLite.
+
+1. **Build and start the container:**
+   ```bash
+   docker compose up -d --build
+   ```
+
+2. **Verify running status & logs:**
+   ```bash
+   docker compose ps
+   docker compose logs -f
+   ```
+
+3. **Check health status:**
+   ```bash
+   curl http://localhost:5000/api/health
+   ```
+
+4. **Stop the container:**
+   ```bash
+   docker compose down
+   ```
+   *(Data remains preserved in the `credvault_sqlite_data` named volume)*
+
+---
+
+### Option 2: Standalone Docker
+
+```bash
+# Build production image
+docker build -t credvault-api:latest .
+
+# Run container with volume mount for SQLite persistence
+docker run -d \
+  --name credvault-backend \
+  -p 5000:5000 \
+  -v credvault-data:/app/data \
+  -e NODE_ENV=production \
+  -e PORT=5000 \
+  -e JWT_SECRET=your_jwt_secret \
+  credvault-api:latest
+```
+
+---
+
+### Option 3: Cloud Deployment (Render / Railway / Fly.io)
+
+A ready-to-use [`render.yaml`](./render.yaml) blueprint is provided:
+- **Build Command:** `npm ci --omit=dev`
+- **Start Command:** `node src/server.js`
+- **Health Check Path:** `/api/health`
+- **Persistent Disk:** 1 GB mounted at `/var/data` with `DATABASE_PATH=/var/data/credvault.db` to ensure persistent storage for SQLite across deployments.
